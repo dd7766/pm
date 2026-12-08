@@ -13,8 +13,7 @@ The backend will be available at http://localhost:8000
 Set these variables in `.env` for the OpenAI-compatible chat API:
 
 - `OPENAI_API_KEY`
-- `OPENAI_BASE_URL` (optional; defaults to `https://api.openai.com/v1`)
-- `OPENAI_MODEL` (optional; defaults to `openai/gpt-oss-120b`)
+- `OPENAI_MODEL` (optional; defaults to `gpt-4o-mini`)
 - `OPENAI_TEMPERATURE` (optional; defaults to `0`)
 
 ## Stop container

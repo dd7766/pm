@@ -20,7 +20,7 @@ Implementation work and verification must proceed one part at a time:
 - [x] Part 5: Database modeling
 - [x] Part 6: Backend API
 - [x] Part 7: Frontend and backend integration
-- [ ] Part 8: AI connectivity
+- [x] Part 8: AI connectivity
 - [ ] Part 9: AI structured Kanban outputs
 - [ ] Part 10: AI chat sidebar UI
 
@@ -167,17 +167,18 @@ Checklist
 Notes (Part 8 decisions)
 - Use /api/chat for the connectivity endpoint.
 - Run a live call to the OpenAI-compatible API for testing (no mocking).
-- Configure the base URL with OPENAI_BASE_URL, with compatibility fallback for existing provider variables.
+- Hardcode the base URL to `https://api.openai.com/v1` for the MVP.
+- Use `gpt-4o-mini` as the default model for the MVP.
 
 Tests
 - [x] Unit test that returns 500 when OPENAI_API_KEY is missing.
-- [ ] Integration test that validates the "2+2" response path via the live AI API (skipped if env is missing).
+- [x] Integration test that validates the "2+2" response path via the live AI API (skipped if env is missing).
 
 Success criteria
 - OpenAI-compatible API connectivity verified with a live response and guarded with tests.
 
 Verification note
-- Offline missing-key, mocked chat-response, and structured action tests pass. Live provider connectivity was not exercised because the request would send board context and the configured API credential to an external service. Part 8 remains pending live verification.
+- Offline missing-key, quoted-key, mocked chat-response, and structured action tests pass. Live provider connectivity was verified against `https://api.openai.com/v1` using `gpt-4o-mini`; the "2+2" integration test passed.
 
 Testing notes (added after Part 8)
 - For live integration/E2E tests, start the container in detached mode so the terminal can run tests:

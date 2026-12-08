@@ -7,13 +7,10 @@ ENV_PATH = Path(__file__).resolve().parents[2] / ".env"
 load_dotenv(ENV_PATH)
 
 # OpenAI-compatible API configuration
-OPENAI_BASE_URL = os.getenv(
-    "OPENAI_BASE_URL",
-    os.getenv("OPENROUTER_BASE_URL", "https://api.openai.com/v1"),
-)
+OPENAI_BASE_URL = "https://api.openai.com/v1"
 OPENAI_MODEL = os.getenv(
     "OPENAI_MODEL",
-    os.getenv("OPENROUTER_MODEL", "openai/gpt-oss-120b"),
+    os.getenv("OPENROUTER_MODEL", "gpt-4o-mini"),
 )
 OPENAI_TEMPERATURE = float(
     os.getenv("OPENAI_TEMPERATURE", os.getenv("OPENROUTER_TEMPERATURE", "0"))
@@ -67,4 +64,7 @@ def resolve_static_dir() -> Path | None:
 
 
 def get_openai_api_key() -> str | None:
-    return os.getenv("OPENAI_API_KEY") or os.getenv("OPENROUTER_API_KEY")
+    api_key = os.getenv("OPENAI_API_KEY") or os.getenv("OPENROUTER_API_KEY")
+    if not api_key:
+        return None
+    return api_key.strip().strip('"').strip("'")
