@@ -36,7 +36,7 @@ def test_create_and_rename_column(tmp_path: Path) -> None:
     assert "Renamed" in titles
 
 
-def test_create_move_and_delete_card(tmp_path: Path) -> None:
+def test_create_update_move_and_delete_card(tmp_path: Path) -> None:
     client = _make_client(tmp_path)
     board = client.get("/api/board").json()
     first_column = board["columns"][0]
@@ -52,6 +52,15 @@ def test_create_move_and_delete_card(tmp_path: Path) -> None:
     )
     assert create.status_code == 200
     card_id = create.json()["id"]
+
+    update = client.patch(
+        f"/api/cards/{card_id}",
+        json={"title": "Updated Card", "details": "Updated details"},
+    )
+    assert update.status_code == 200
+    updated = client.get("/api/board").json()
+    assert updated["cards"][card_id]["title"] == "Updated Card"
+    assert updated["cards"][card_id]["details"] == "Updated details"
 
     move = client.patch(
         f"/api/cards/{card_id}",
@@ -83,3 +92,61 @@ def test_delete_column_removes_cards(tmp_path: Path) -> None:
     assert column_id not in {column["id"] for column in updated["columns"]}
     for card_id in card_ids:
         assert card_id not in updated["cards"]
+
+
+def test_users_cannot_access_each_others_board_data(tmp_path: Path) -> None:
+    client = _make_client(tmp_path)
+    alice_headers = {"X-User": "alice"}
+    bob_headers = {"X-User": "bob"}
+
+    alice_board = client.get("/api/board", headers=alice_headers).json()
+    bob_board = client.get("/api/board", headers=bob_headers).json()
+    alice_column_id = alice_board["columns"][0]["id"]
+
+    create = client.post(
+        "/api/cards",
+        headers=alice_headers,
+        json={"column_id": int(alice_column_id), "title": "Alice card"},
+    )
+    assert create.status_code == 200
+    card_id = create.json()["id"]
+
+    bob_board = client.get("/api/board", headers=bob_headers).json()
+    assert card_id not in bob_board["cards"]
+    assert client.post(
+        "/api/cards",
+        headers=bob_headers,
+        json={"column_id": int(alice_column_id), "title": "Cross-user card"},
+    ).status_code == 404
+    assert client.patch(
+        f"/api/cards/{card_id}",
+        headers=bob_headers,
+        json={"title": "Changed by Bob"},
+    ).status_code == 404
+    assert client.delete(
+        f"/api/cards/{card_id}",
+        headers=bob_headers,
+    ).status_code == 404
+
+
+def test_create_card_rejects_empty_title(tmp_path: Path) -> None:
+    client = _make_client(tmp_path)
+    column_id = client.get("/api/board").json()["columns"][0]["id"]
+
+    response = client.post(
+        "/api/cards",
+        json={"column_id": int(column_id), "title": ""},
+    )
+    assert response.status_code == 422
+
+
+def test_startup_creates_database_when_missing(monkeypatch, tmp_path: Path) -> None:
+    db_path = tmp_path / "startup.db"
+    monkeypatch.setenv("PM_DB_PATH", str(db_path))
+    assert not db_path.exists()
+
+    with TestClient(app) as startup_client:
+        response = startup_client.get("/api/board")
+
+    assert response.status_code == 200
+    assert db_path.exists()

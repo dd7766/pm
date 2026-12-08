@@ -17,8 +17,8 @@ Implementation work and verification must proceed one part at a time:
 - [x] Part 2: Scaffolding
 - [x] Part 3: Frontend static build
 - [x] Part 4: Sign-in experience
-- [ ] Part 5: Database modeling
-- [ ] Part 6: Backend API
+- [x] Part 5: Database modeling
+- [x] Part 6: Backend API
 - [ ] Part 7: Frontend and backend integration
 - [ ] Part 8: AI connectivity
 - [ ] Part 9: AI structured Kanban outputs
@@ -106,6 +106,9 @@ Checklist
 Tests
 - [x] Validate schema JSON structure with a simple unit test.
 
+Verification note
+- The schema JSON test passed. The proposal and rationale cover users, one board per user, ordered columns/cards, constraints, and forward-only versioned migrations. Implementation alignment is to be checked in Part 6.
+
 Success criteria
 - Schema proposal is clear, normalized, and approved by the user.
 
@@ -120,6 +123,9 @@ Checklist
 Tests
 - [x] Unit tests for each endpoint handler (coverage targets where sensible).
 - [x] Integration tests for create/read/update/delete card and column flows.
+
+Verification note
+- Focused backend board API tests pass, covering startup database creation, board reads, column/card CRUD, validation, and cross-user isolation.
 
 Success criteria
 - API persists data to SQLite and passes all tests.
