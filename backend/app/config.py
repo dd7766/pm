@@ -6,10 +6,18 @@ from dotenv import load_dotenv
 ENV_PATH = Path(__file__).resolve().parents[2] / ".env"
 load_dotenv(ENV_PATH)
 
-# OpenRouter configuration
-OPENROUTER_BASE_URL = os.getenv("OPENROUTER_BASE_URL", "https://openrouter.ai/api/v1")
-OPENROUTER_MODEL = os.getenv("OPENROUTER_MODEL", "openai/gpt-oss-120b")
-OPENROUTER_TEMPERATURE = float(os.getenv("OPENROUTER_TEMPERATURE", "0"))
+# OpenAI-compatible API configuration
+OPENAI_BASE_URL = os.getenv(
+    "OPENAI_BASE_URL",
+    os.getenv("OPENROUTER_BASE_URL", "https://api.openai.com/v1"),
+)
+OPENAI_MODEL = os.getenv(
+    "OPENAI_MODEL",
+    os.getenv("OPENROUTER_MODEL", "openai/gpt-oss-120b"),
+)
+OPENAI_TEMPERATURE = float(
+    os.getenv("OPENAI_TEMPERATURE", os.getenv("OPENROUTER_TEMPERATURE", "0"))
+)
 
 # Database configuration
 DEFAULT_USER = "user"
@@ -58,5 +66,5 @@ def resolve_static_dir() -> Path | None:
     return None
 
 
-def get_openrouter_api_key() -> str | None:
-    return os.getenv("OPENROUTER_API_KEY")
+def get_openai_api_key() -> str | None:
+    return os.getenv("OPENAI_API_KEY") or os.getenv("OPENROUTER_API_KEY")

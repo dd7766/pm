@@ -14,7 +14,7 @@ app/
 ├── config.py        # Environment config, constants, seed data
 ├── models.py        # Pydantic request/response models
 ├── database.py      # DB connection, init, queries
-├── ai.py            # OpenRouter integration, action application
+├── ai.py            # OpenAI-compatible API integration, action application
 ├── dependencies.py  # FastAPI dependencies (get_db, get_username)
 └── routes/
     ├── __init__.py  # Router aggregation

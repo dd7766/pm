@@ -55,7 +55,7 @@ def test_chat_applies_actions(monkeypatch, tmp_path: Path) -> None:
     def _mock_post(*_args, **_kwargs):
         return _DummyResponse(response_content)
 
-    monkeypatch.setenv("OPENROUTER_API_KEY", "test-key")
+    monkeypatch.setenv("OPENAI_API_KEY", "test-key")
     monkeypatch.setattr(ai_module.httpx, "post", _mock_post)
 
     response = client.post("/api/chat", json={"message": "Add a card."})

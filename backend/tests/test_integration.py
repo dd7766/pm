@@ -10,8 +10,10 @@ def _can_run() -> bool:
     return bool(BASE_URL)
 
 
-def _can_run_openrouter() -> bool:
-    return bool(BASE_URL) and bool(os.getenv("OPENROUTER_API_KEY"))
+def _can_run_ai_api() -> bool:
+    return bool(BASE_URL) and bool(
+        os.getenv("OPENAI_API_KEY") or os.getenv("OPENROUTER_API_KEY")
+    )
 
 
 @pytest.mark.skipif(not _can_run(), reason="PM_BASE_URL not set")
@@ -28,8 +30,8 @@ def test_live_root() -> None:
     assert "Project Management" in response.text
 
 
-@pytest.mark.skipif(not _can_run_openrouter(), reason="PM_BASE_URL or OPENROUTER_API_KEY not set")
-def test_live_chat_openrouter() -> None:
+@pytest.mark.skipif(not _can_run_ai_api(), reason="PM_BASE_URL or AI API key not set")
+def test_live_chat_ai_api() -> None:
     response = httpx.post(
         f"{BASE_URL}/api/chat",
         json={"message": "What is 2+2? Reply with only the number."},

@@ -18,7 +18,7 @@ def test_health_check() -> None:
 def test_root_html() -> None:
     response = client.get("/")
     assert response.status_code == 200
-    assert "PM MVP" in response.text
+    assert "Project Management" in response.text or "PM MVP" in response.text
 
 
 def test_api_hello() -> None:

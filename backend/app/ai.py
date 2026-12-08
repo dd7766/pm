@@ -5,10 +5,10 @@ import httpx
 from fastapi import HTTPException
 
 from app.config import (
-    OPENROUTER_BASE_URL,
-    OPENROUTER_MODEL,
-    OPENROUTER_TEMPERATURE,
-    get_openrouter_api_key,
+    OPENAI_BASE_URL,
+    OPENAI_MODEL,
+    OPENAI_TEMPERATURE,
+    get_openai_api_key,
 )
 from app.database import get_or_create_board, ordered_ids, resequence_positions
 from app.models import (
@@ -34,22 +34,22 @@ def parse_structured_output(content: str) -> StructuredChatOutput:
                 data = json.loads(trimmed[start : end + 1])
             except json.JSONDecodeError as inner_exc:
                 raise HTTPException(
-                    status_code=502, detail="OpenRouter returned invalid JSON"
+                    status_code=502, detail="AI API returned invalid JSON"
                 ) from inner_exc
         else:
-            raise HTTPException(status_code=502, detail="OpenRouter returned invalid JSON") from exc
+            raise HTTPException(status_code=502, detail="AI API returned invalid JSON") from exc
     return StructuredChatOutput.model_validate(data)
 
 
-def call_openrouter(messages: list[dict[str, str]]) -> tuple[str, str | None]:
-    api_key = get_openrouter_api_key()
+def call_ai_api(messages: list[dict[str, str]]) -> tuple[str, str | None]:
+    api_key = get_openai_api_key()
     if not api_key:
-        raise HTTPException(status_code=500, detail="OPENROUTER_API_KEY not configured")
+        raise HTTPException(status_code=500, detail="OPENAI_API_KEY not configured")
 
     payload = {
-        "model": OPENROUTER_MODEL,
+        "model": OPENAI_MODEL,
         "messages": messages,
-        "temperature": OPENROUTER_TEMPERATURE,
+        "temperature": OPENAI_TEMPERATURE,
     }
     headers = {
         "Authorization": f"Bearer {api_key}",
@@ -58,24 +58,24 @@ def call_openrouter(messages: list[dict[str, str]]) -> tuple[str, str | None]:
 
     try:
         response = httpx.post(
-            f"{OPENROUTER_BASE_URL}/chat/completions",
+            f"{OPENAI_BASE_URL}/chat/completions",
             json=payload,
             headers=headers,
             timeout=20,
         )
     except httpx.RequestError as exc:
-        raise HTTPException(status_code=502, detail="OpenRouter request failed") from exc
+        raise HTTPException(status_code=502, detail="AI API request failed") from exc
 
     if response.status_code >= 400:
-        raise HTTPException(status_code=502, detail="OpenRouter returned an error")
+        raise HTTPException(status_code=502, detail="AI API returned an error")
 
     data = response.json()
     choices = data.get("choices", [])
     if not choices:
-        raise HTTPException(status_code=502, detail="OpenRouter response missing choices")
+        raise HTTPException(status_code=502, detail="AI API response missing choices")
     message_data = choices[0].get("message")
     if not message_data or "content" not in message_data:
-        raise HTTPException(status_code=502, detail="OpenRouter response missing content")
+        raise HTTPException(status_code=502, detail="AI API response missing content")
     return str(message_data["content"]).strip(), data.get("model")
 
 

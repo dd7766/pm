@@ -2,7 +2,7 @@ import sqlite3
 
 from fastapi import APIRouter, Depends
 
-from app.ai import apply_actions, build_structured_messages, call_openrouter, parse_structured_output
+from app.ai import apply_actions, build_structured_messages, call_ai_api, parse_structured_output
 from app.database import fetch_board, get_or_create_user
 from app.dependencies import get_db, get_username
 from app.models import ChatRequest, ChatResponse
@@ -19,7 +19,7 @@ def chat(
     user_id = get_or_create_user(conn, username)
     board = fetch_board(conn, user_id)
     messages = build_structured_messages(board, payload.history, payload.message)
-    content, model = call_openrouter(messages)
+    content, model = call_ai_api(messages)
     structured = parse_structured_output(content)
 
     if payload.apply_updates and structured.actions:

@@ -16,7 +16,7 @@
 
 ## UI components
 - KanbanBoard: src/components/KanbanBoard.tsx
-  - Owns board state (initialData from lib/kanban)
+  - Owns board state and loads it from the backend API
   - Handles drag-and-drop, column rename, add/delete cards
   - Uses DndContext + DragOverlay
 - KanbanColumn: src/components/KanbanColumn.tsx
@@ -33,9 +33,17 @@
 ## Data model and utilities
 - Kanban data types and helpers: src/lib/kanban.ts
   - Types: Card, Column, BoardData
-  - initialData: demo board content
   - moveCard: reorders/moves cards across columns
   - createId: generates random IDs for cards
+
+## API integration
+- src/lib/api.ts provides board CRUD and chat API calls.
+- Board IDs are prefixed client-side for drag-and-drop stability and stripped for API requests.
+- The backend is the source of truth for persisted board and chat state.
+
+## UI features
+- src/components/KanbanBoard.tsx owns board state and syncs it with the backend.
+- src/components/ChatSidebar.tsx renders chat history and submits chat requests.
 
 ## Tests
 - Unit tests
@@ -50,5 +58,5 @@
   - test:unit, test:e2e, test:all
 
 ## Notes
-- The current frontend is a standalone demo that uses in-memory state only.
+- The frontend is served from the FastAPI backend production build.
 - Styling uses CSS variables defined in globals.css to match the shared color scheme.

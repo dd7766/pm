@@ -2,6 +2,28 @@
 
 This plan is the single source of truth for the MVP. Each part includes a checklist, tests, and success criteria. Target 80% unit test coverage when it is sensible and adds value; prioritize robust integration testing and meaningful unit tests over coverage metrics.
 
+## Execution and verification
+
+Implementation work and verification must proceed one part at a time:
+- Verify only the current part until it is complete.
+- Run the smallest relevant tests first, then the integration or E2E coverage listed for that part.
+- Do not start work on the next part until verification of the current part is complete.
+- Report evidence and failures after each part, and stop for review before proceeding.
+- Check an item only after there is direct evidence that it passes.
+
+## Sequential verification checklist
+
+- [x] Part 1: Plan
+- [x] Part 2: Scaffolding
+- [x] Part 3: Frontend static build
+- [x] Part 4: Sign-in experience
+- [ ] Part 5: Database modeling
+- [ ] Part 6: Backend API
+- [ ] Part 7: Frontend and backend integration
+- [ ] Part 8: AI connectivity
+- [ ] Part 9: AI structured Kanban outputs
+- [ ] Part 10: AI chat sidebar UI
+
 ## Part 1: Plan (current)
 
 Checklist
@@ -47,6 +69,9 @@ Tests
 - [x] Frontend unit tests continue to pass with coverage targets where sensible.
 - [x] Integration test to verify / serves the Kanban UI and key elements exist.
 
+Verification note
+- Playwright browser execution was attempted but blocked locally because Chromium could not be installed to Playwright's revision. Static build, frontend unit tests, Docker root delivery, and live backend root integration passed.
+
 Success criteria
 - The app loads the existing Kanban demo at / via the backend.
 - All unit and integration tests pass; coverage targets are applied where sensible.
@@ -62,6 +87,9 @@ Checklist
 Tests
 - [x] Unit tests for login form behavior and validation.
 - [x] Integration tests for login, viewing Kanban, and logout flows.
+
+Verification note
+- Focused frontend page tests pass for unauthenticated view, valid and invalid sign-in, logout/re-login, and board reload. Browser E2E execution remains blocked locally by Playwright's Chromium installation issue.
 
 Success criteria
 - Unauthenticated users see login screen; authenticated users see Kanban.
@@ -119,25 +147,25 @@ Design decisions (Part 7)
 - Drag-and-drop uses card/column metadata to resolve drop targets across columns.
 - Playwright runs against the backend-served static build to reflect production behavior.
 
-## Part 8: AI connectivity (OpenRouter)
+## Part 8: AI connectivity (OpenAI-compatible)
 
 Checklist
-- [x] Add backend client that calls OpenRouter with model openai/gpt-oss-120b.
-- [x] Read OPENROUTER_API_KEY from .env.
+- [x] Add backend client that calls an OpenAI-compatible API with model openai/gpt-oss-120b.
+- [x] Read OPENAI_API_KEY from .env.
 - [x] Implement a simple /api/chat endpoint to verify AI connectivity.
-- [x] Hardcode OpenRouter base URL for now.
+- [x] Configure the OpenAI-compatible base URL.
 
 Notes (Part 8 decisions)
 - Use /api/chat for the connectivity endpoint.
-- Run a live call to OpenRouter for testing (no mocking).
-- Keep the OpenRouter base URL hardcoded.
+- Run a live call to the OpenAI-compatible API for testing (no mocking).
+- Configure the base URL with OPENAI_BASE_URL, with compatibility fallback for existing provider variables.
 
 Tests
-- [x] Unit test that returns 500 when OPENROUTER_API_KEY is missing.
-- [x] Integration test that validates the "2+2" response path via live OpenRouter (skipped if env is missing).
+- [x] Unit test that returns 500 when OPENAI_API_KEY is missing.
+- [x] Integration test that validates the "2+2" response path via the live AI API (skipped if env is missing).
 
 Success criteria
-- OpenRouter connectivity verified with a live response and guarded with tests.
+- OpenAI-compatible API connectivity verified with a live response and guarded with tests.
 
 Testing notes (added after Part 8)
 - For live integration/E2E tests, start the container in detached mode so the terminal can run tests:

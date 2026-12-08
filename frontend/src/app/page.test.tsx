@@ -49,6 +49,42 @@ describe("Home page", () => {
         vi.restoreAllMocks();
     });
 
+    it("rejects incorrect credentials", async () => {
+        render(<Home />);
+        await userEvent.type(screen.getByPlaceholderText("user"), "wrong");
+        await userEvent.type(screen.getByPlaceholderText("password"), "credentials");
+        await userEvent.click(screen.getByRole("button", { name: /sign in/i }));
+
+        expect(screen.getByText("Incorrect username or password.")).toBeInTheDocument();
+        expect(screen.getByText("Welcome back")).toBeInTheDocument();
+    });
+
+    it("logs out and reloads the board when signing in again", async () => {
+        vi.spyOn(globalThis, "fetch").mockImplementation(async () => ({
+            ok: true,
+            status: 200,
+            json: async () => mockBoardWithCard,
+            text: async () => "",
+        } as Response));
+
+        render(<Home />);
+        await userEvent.type(screen.getByPlaceholderText("user"), "user");
+        await userEvent.type(screen.getByPlaceholderText("password"), "password");
+        await userEvent.click(screen.getByRole("button", { name: /sign in/i }));
+
+        expect(await screen.findByText("AI created")).toBeInTheDocument();
+        await userEvent.click(screen.getByRole("button", { name: /log out/i }));
+        expect(screen.getByText("Welcome back")).toBeInTheDocument();
+        expect(screen.queryByText("Kanban Studio")).not.toBeInTheDocument();
+
+        await userEvent.type(screen.getByPlaceholderText("user"), "user");
+        await userEvent.type(screen.getByPlaceholderText("password"), "password");
+        await userEvent.click(screen.getByRole("button", { name: /sign in/i }));
+
+        expect(await screen.findByText("AI created")).toBeInTheDocument();
+        vi.restoreAllMocks();
+    });
+
     it("applies chat updates to the board", async () => {
         vi.spyOn(globalThis, "fetch").mockImplementation(async (input) => {
             const url = String(input);
