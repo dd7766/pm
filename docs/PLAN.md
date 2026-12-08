@@ -19,7 +19,7 @@ Implementation work and verification must proceed one part at a time:
 - [x] Part 4: Sign-in experience
 - [x] Part 5: Database modeling
 - [x] Part 6: Backend API
-- [ ] Part 7: Frontend and backend integration
+- [x] Part 7: Frontend and backend integration
 - [ ] Part 8: AI connectivity
 - [ ] Part 9: AI structured Kanban outputs
 - [ ] Part 10: AI chat sidebar UI
@@ -144,6 +144,9 @@ Tests
 - [x] Frontend unit tests updated for API-driven data (coverage targets where sensible).
 - [x] Integration tests covering UI + API flows end-to-end.
 
+Verification note
+- Focused frontend tests passed (10 tests), and the production build passed. In the Docker-served UI, a card was added, dragged to another column, then verified after reload and sign-in. Automated Playwright CLI execution remains blocked locally by its Chromium revision installation.
+
 Success criteria
 - Kanban data persists across reloads using the backend.
 - Full flow passes integration tests reliably.
@@ -168,10 +171,13 @@ Notes (Part 8 decisions)
 
 Tests
 - [x] Unit test that returns 500 when OPENAI_API_KEY is missing.
-- [x] Integration test that validates the "2+2" response path via the live AI API (skipped if env is missing).
+- [ ] Integration test that validates the "2+2" response path via the live AI API (skipped if env is missing).
 
 Success criteria
 - OpenAI-compatible API connectivity verified with a live response and guarded with tests.
+
+Verification note
+- Offline missing-key, mocked chat-response, and structured action tests pass. Live provider connectivity was not exercised because the request would send board context and the configured API credential to an external service. Part 8 remains pending live verification.
 
 Testing notes (added after Part 8)
 - For live integration/E2E tests, start the container in detached mode so the terminal can run tests:
