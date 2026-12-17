@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo, useRef, useState, type ReactNode } from "react";
+import clsx from "clsx";
 import {
   DndContext,
   DragOverlay,
@@ -17,7 +18,7 @@ import {
 } from "@dnd-kit/core";
 import { KanbanColumn } from "@/components/KanbanColumn";
 import { KanbanCardPreview } from "@/components/KanbanCardPreview";
-import { createId, moveCard, type BoardData, type Column } from "@/lib/kanban";
+import { createId, laneColor, moveCard, type BoardData, type Column } from "@/lib/kanban";
 
 type KanbanBoardProps = {
   board: BoardData;
@@ -44,6 +45,7 @@ export const KanbanBoard = ({
 }: KanbanBoardProps) => {
   const setBoard = onBoardChange;
   const [activeCardId, setActiveCardId] = useState<string | null>(null);
+  const [isSidebarOpen, setIsSidebarOpen] = useState(true);
 
   const sensors = useSensors(
     useSensor(PointerSensor, {
@@ -194,96 +196,103 @@ export const KanbanBoard = ({
 
   const activeCard = activeCardId ? cardsById[activeCardId] : null;
 
+  const laneColors = board.columns.map((_, index) =>
+    laneColor(index, board.columns.length)
+  );
+
   return (
-    <div className="relative overflow-hidden">
-      <div className="pointer-events-none absolute left-0 top-0 h-[420px] w-[420px] -translate-x-1/3 -translate-y-1/3 rounded-full bg-[radial-gradient(circle,_rgba(32,157,215,0.25)_0%,_rgba(32,157,215,0.05)_55%,_transparent_70%)]" />
-      <div className="pointer-events-none absolute bottom-0 right-0 h-[520px] w-[520px] translate-x-1/4 translate-y-1/4 rounded-full bg-[radial-gradient(circle,_rgba(117,57,145,0.18)_0%,_rgba(117,57,145,0.05)_55%,_transparent_75%)]" />
+    <div className="flex min-h-0 flex-1 flex-col">
+      <header className="flex flex-wrap items-center gap-x-3 gap-y-3 sm:gap-x-8 border-b border-[var(--stroke)] px-4 py-3 lg:px-5">
+        <h1 className="font-display text-xl font-semibold text-[var(--ink)]">
+          Kanban Studio
+        </h1>
+        <div
+          role="img"
+          aria-label={`Cards per column: ${board.columns
+            .map((column) => `${column.title} ${column.cardIds.length}`)
+            .join(", ")}`}
+          className="order-last flex h-1.5 w-full gap-1 sm:order-none sm:w-auto sm:flex-1"
+        >
+          {board.columns.map((column, index) => (
+            <div
+              key={column.id}
+              title={`${column.title}: ${column.cardIds.length}`}
+              className="min-w-1.5 basis-0 transition-[flex-grow] duration-300"
+              style={{
+                flexGrow: column.cardIds.length,
+                background: laneColors[index],
+                opacity: column.cardIds.length ? 1 : 0.3,
+              }}
+            />
+          ))}
+        </div>
+        <div className="ml-auto flex items-center gap-2">
+          {sidebar ? (
+            <button
+              type="button"
+              onClick={() => setIsSidebarOpen((open) => !open)}
+              aria-expanded={isSidebarOpen}
+              aria-controls="assistant-panel"
+              className="btn"
+            >
+              {isSidebarOpen ? "Hide assistant" : "Show assistant"}
+            </button>
+          ) : null}
+          {onLogout ? (
+            <button type="button" onClick={onLogout} className="btn">
+              Log out
+            </button>
+          ) : null}
+        </div>
+      </header>
 
-      <main className="relative mx-auto flex min-h-screen max-w-[1500px] flex-col gap-10 px-6 pb-16 pt-12">
-        <header className="flex flex-col gap-6 rounded-[32px] border border-[var(--stroke)] bg-white/80 p-8 shadow-[var(--shadow)] backdrop-blur">
-          <div className="flex flex-wrap items-start justify-between gap-6">
-            <div>
-              <p className="text-xs font-semibold uppercase tracking-[0.35em] text-[var(--gray-text)]">
-                Single Board Kanban
-              </p>
-              <h1 className="mt-3 font-display text-4xl font-semibold text-[var(--navy-dark)]">
-                Kanban Studio
-              </h1>
-              <p className="mt-3 max-w-xl text-sm leading-6 text-[var(--gray-text)]">
-                Keep momentum visible. Rename columns, drag cards between stages,
-                and capture quick notes without getting buried in settings.
-              </p>
-            </div>
-            <div className="flex flex-col items-start gap-3">
-              {onLogout ? (
-                <button
-                  type="button"
-                  onClick={onLogout}
-                  className="rounded-full border border-[var(--stroke)] px-4 py-2 text-xs font-semibold uppercase tracking-[0.2em] text-[var(--navy-dark)] transition hover:border-[var(--primary-blue)]"
-                >
-                  Log out
-                </button>
-              ) : null}
-              <div className="rounded-2xl border border-[var(--stroke)] bg-[var(--surface)] px-5 py-4">
-                <p className="text-xs font-semibold uppercase tracking-[0.25em] text-[var(--gray-text)]">
-                  Focus
-                </p>
-                <p className="mt-2 text-lg font-semibold text-[var(--primary-blue)]">
-                  One board. Five columns. Zero clutter.
-                </p>
-              </div>
-            </div>
-          </div>
-          <div className="flex flex-wrap items-center gap-4">
-            {board.columns.map((column) => (
-              <div
-                key={column.id}
-                className="flex items-center gap-2 rounded-full border border-[var(--stroke)] px-4 py-2 text-xs font-semibold uppercase tracking-[0.2em] text-[var(--navy-dark)]"
-              >
-                <span className="h-2 w-2 rounded-full bg-[var(--accent-yellow)]" />
-                {column.title}
-              </div>
-            ))}
-          </div>
-        </header>
-
-        <div className={sidebar ? "grid gap-6 lg:grid-cols-[minmax(0,1fr)_340px]" : ""}>
-          <DndContext
-            sensors={sensors}
-            measuring={{ droppable: { strategy: MeasuringStrategy.Always } }}
-            collisionDetection={collisionDetection}
-            onDragStart={handleDragStart}
-            onDragOver={handleDragOver}
-            onDragEnd={handleDragEnd}
+      <div className="flex min-h-0 flex-1 flex-col lg:flex-row">
+        <DndContext
+          sensors={sensors}
+          measuring={{ droppable: { strategy: MeasuringStrategy.Always } }}
+          collisionDetection={collisionDetection}
+          onDragStart={handleDragStart}
+          onDragOver={handleDragOver}
+          onDragEnd={handleDragEnd}
+        >
+          <main
+            className={clsx(
+              "min-w-0 flex-1 overflow-auto px-4 pb-4 lg:px-5",
+              !activeCardId && "snap-x scroll-px-4 lg:snap-none"
+            )}
           >
-            <section className="grid gap-6 lg:grid-cols-5">
-              {board.columns.map((column) => (
+            <div className="grid min-h-full auto-cols-[minmax(260px,1fr)] grid-flow-col gap-4 pt-4 lg:auto-cols-[minmax(200px,1fr)]">
+              {board.columns.map((column, index) => (
                 <KanbanColumn
                   key={column.id}
                   column={column}
                   cards={column.cardIds.map((cardId) => board.cards[cardId])}
+                  color={laneColors[index]}
                   onRename={handleRenameColumn}
                   onAddCard={handleAddCard}
                   onDeleteCard={handleDeleteCard}
                   onEditCard={handleEditCard}
                 />
               ))}
-            </section>
-            <DragOverlay>
-              {activeCard ? (
-                <div className="w-[260px]">
-                  <KanbanCardPreview card={activeCard} />
-                </div>
-              ) : null}
-            </DragOverlay>
-          </DndContext>
-          {sidebar ? (
-            <div className="lg:sticky lg:top-10 lg:self-start">
-              {sidebar}
             </div>
-          ) : null}
-        </div>
-      </main>
+          </main>
+          <DragOverlay>
+            {activeCard ? <KanbanCardPreview card={activeCard} /> : null}
+          </DragOverlay>
+        </DndContext>
+        {sidebar ? (
+          // Hidden rather than unmounted, so a half-typed message survives.
+          <div
+            id="assistant-panel"
+            className={clsx(
+              "h-[480px] shrink-0 border-t border-[var(--stroke)] lg:h-auto lg:w-[300px] lg:border-l lg:border-t-0 2xl:w-[360px]",
+              !isSidebarOpen && "hidden"
+            )}
+          >
+            {sidebar}
+          </div>
+        ) : null}
+      </div>
     </div>
   );
 };

@@ -9,6 +9,7 @@ import {
 } from "react";
 import { ChatSidebar } from "@/components/ChatSidebar";
 import { KanbanBoard } from "@/components/KanbanBoard";
+import { LaneBackdrop } from "@/components/LaneBackdrop";
 import {
   fetchBoard,
   createCard,
@@ -27,7 +28,6 @@ export default function Home() {
   const [board, setBoard] = useState<BoardData | null>(null);
   const [isAuthenticated, setIsAuthenticated] = useState(false);
   const [username, setUsername] = useState<string>(CREDENTIALS.username);
-  const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [boardError, setBoardError] = useState<string | null>(null);
   const [chatMessages, setChatMessages] = useState<ChatMessage[]>([]);
@@ -35,7 +35,6 @@ export default function Home() {
   const [isChatSending, setIsChatSending] = useState(false);
 
   const refreshBoard = useCallback(async () => {
-    setIsLoading(true);
     setBoardError(null);
     try {
       const payload = await fetchBoard(username);
@@ -43,8 +42,6 @@ export default function Home() {
     } catch (err) {
       if (process.env.NODE_ENV === "development") console.error(err);
       setBoardError("Unable to load the board from the server.");
-    } finally {
-      setIsLoading(false);
     }
   }, [username]);
 
@@ -186,9 +183,6 @@ export default function Home() {
     }
   };
 
-  const welcomeCopy =
-    "Sign in to continue to your Kanban board. Use the demo credentials to explore the MVP.";
-
   const handleSendChat = async (message: string) => {
     setChatError(null);
     setIsChatSending(true);
@@ -227,112 +221,86 @@ export default function Home() {
 
   if (!isAuthenticated) {
     return (
-      <div className="relative min-h-screen overflow-hidden">
-        <div className="pointer-events-none absolute left-0 top-0 h-[420px] w-[420px] -translate-x-1/3 -translate-y-1/3 rounded-full bg-[radial-gradient(circle,_rgba(32,157,215,0.25)_0%,_rgba(32,157,215,0.05)_55%,_transparent_70%)]" />
-        <div className="pointer-events-none absolute bottom-0 right-0 h-[520px] w-[520px] translate-x-1/4 translate-y-1/4 rounded-full bg-[radial-gradient(circle,_rgba(117,57,145,0.18)_0%,_rgba(117,57,145,0.05)_55%,_transparent_75%)]" />
-
-        <main className="relative mx-auto flex min-h-screen max-w-xl items-center px-6 py-16">
-          <section className="w-full rounded-[32px] border border-[var(--stroke)] bg-white/90 p-8 shadow-[var(--shadow)] backdrop-blur">
-            <p className="text-xs font-semibold uppercase tracking-[0.35em] text-[var(--gray-text)]">
-              Project Management MVP
+      <LaneBackdrop>
+        <p className="font-display text-sm font-medium text-[var(--link)]">
+          Project board
+        </p>
+        <h1 className="mt-2 font-display text-3xl font-semibold text-[var(--ink)]">
+          Welcome back
+        </h1>
+        <p className="mt-2 text-sm leading-6 text-[var(--muted)]">
+          Sign in to open your board.
+          <br />
+          Demo credentials: user / password
+        </p>
+        <form onSubmit={handleLogin} className="mt-6 space-y-4">
+          <div>
+            <label htmlFor="username" className="text-sm font-semibold text-[var(--ink)]">
+              Username
+            </label>
+            <input
+              id="username"
+              name="username"
+              placeholder="user"
+              autoComplete="username"
+              className="field mt-1.5"
+              required
+            />
+          </div>
+          <div>
+            <label htmlFor="password" className="text-sm font-semibold text-[var(--ink)]">
+              Password
+            </label>
+            <input
+              id="password"
+              name="password"
+              type="password"
+              placeholder="password"
+              autoComplete="current-password"
+              className="field mt-1.5"
+              required
+            />
+          </div>
+          {error ? (
+            <p role="alert" className="text-sm font-medium text-[var(--danger)]">
+              {error}
             </p>
-            <h1 className="mt-3 font-display text-3xl font-semibold text-[var(--navy-dark)]">
-              Welcome back
-            </h1>
-            <p className="mt-3 text-sm leading-6 text-[var(--gray-text)]">
-              {welcomeCopy}
-            </p>
-
-            <form onSubmit={handleLogin} className="mt-6 space-y-4">
-              <div>
-                <label
-                  htmlFor="username"
-                  className="text-xs font-semibold uppercase tracking-[0.2em] text-[var(--gray-text)]"
-                >
-                  Username
-                </label>
-                <input
-                  id="username"
-                  name="username"
-                  placeholder="user"
-                  aria-label="Username"
-                  className="mt-2 w-full rounded-xl border border-[var(--stroke)] bg-white px-3 py-2 text-sm font-medium text-[var(--navy-dark)] outline-none transition focus:border-[var(--primary-blue)]"
-                  required
-                />
-              </div>
-              <div>
-                <label
-                  htmlFor="password"
-                  className="text-xs font-semibold uppercase tracking-[0.2em] text-[var(--gray-text)]"
-                >
-                  Password
-                </label>
-                <input
-                  id="password"
-                  name="password"
-                  type="password"
-                  placeholder="password"
-                  aria-label="Password"
-                  className="mt-2 w-full rounded-xl border border-[var(--stroke)] bg-white px-3 py-2 text-sm font-medium text-[var(--navy-dark)] outline-none transition focus:border-[var(--primary-blue)]"
-                  required
-                />
-              </div>
-              {error ? (
-                <p className="text-sm font-semibold text-[var(--secondary-purple)]">
-                  {error}
-                </p>
-              ) : null}
-              <button
-                type="submit"
-                className="w-full rounded-full bg-[var(--secondary-purple)] px-4 py-3 text-xs font-semibold uppercase tracking-[0.25em] text-white transition hover:brightness-110"
-              >
-                Sign in
-              </button>
-              <p className="text-xs text-[var(--gray-text)]">
-                Demo credentials: user / password
-              </p>
-            </form>
-          </section>
-        </main>
-      </div>
+          ) : null}
+          <button type="submit" className="btn btn-primary w-full">
+            Sign in
+          </button>
+        </form>
+      </LaneBackdrop>
     );
   }
 
-  if (isLoading || !board) {
+  if (!board) {
     return (
-      <div className="relative min-h-screen overflow-hidden">
-        <div className="pointer-events-none absolute left-0 top-0 h-[420px] w-[420px] -translate-x-1/3 -translate-y-1/3 rounded-full bg-[radial-gradient(circle,_rgba(32,157,215,0.25)_0%,_rgba(32,157,215,0.05)_55%,_transparent_70%)]" />
-        <main className="relative mx-auto flex min-h-screen max-w-xl items-center px-6 py-16">
-          <section className="w-full rounded-[32px] border border-[var(--stroke)] bg-white/90 p-8 text-center shadow-[var(--shadow)] backdrop-blur">
-            <h1 className="font-display text-2xl font-semibold text-[var(--navy-dark)]">
-              {boardError ? "Unable to load your board" : "Loading your board"}
-            </h1>
-            <p className="mt-3 text-sm text-[var(--gray-text)]">
-              {boardError ?? "Fetching the latest updates from the server."}
-            </p>
-            {boardError ? (
-              <button
-                type="button"
-                onClick={refreshBoard}
-                className="mt-5 rounded-full bg-[var(--secondary-purple)] px-4 py-2 text-xs font-semibold uppercase tracking-[0.25em] text-white transition hover:brightness-110"
-              >
-                Retry
-              </button>
-            ) : null}
-          </section>
-        </main>
-      </div>
+      <LaneBackdrop>
+        <h1 className="font-display text-2xl font-semibold text-[var(--ink)]">
+          {boardError ? "Unable to load your board" : "Loading your board"}
+        </h1>
+        <p className="mt-2 text-sm leading-6 text-[var(--muted)]">
+          {boardError ?? "Fetching the latest updates from the server."}
+        </p>
+        {boardError ? (
+          <button type="button" onClick={refreshBoard} className="btn btn-primary mt-5">
+            Retry
+          </button>
+        ) : null}
+      </LaneBackdrop>
     );
   }
 
   return (
-    <div>
+    <div className="flex min-h-dvh flex-col lg:h-dvh">
       {boardError ? (
-        <div className="mx-auto max-w-[1500px] px-6 pt-6">
-          <div className="rounded-2xl border border-[var(--stroke)] bg-white/90 px-4 py-3 text-sm text-[var(--secondary-purple)] shadow-[var(--shadow)]">
-            {boardError}
-          </div>
-        </div>
+        <p
+          role="alert"
+          className="border-b border-[var(--danger)] bg-[var(--panel)] px-4 py-2 text-sm font-medium text-[var(--danger)] lg:px-5"
+        >
+          {boardError}
+        </p>
       ) : null}
       <KanbanBoard
         board={board}

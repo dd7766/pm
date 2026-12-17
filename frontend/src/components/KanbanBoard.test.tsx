@@ -10,11 +10,27 @@ describe("KanbanBoard", () => {
   const renderBoard = () => {
     const Wrapper = () => {
       const [board, setBoard] = useState<BoardData>(() => initialData);
-      return <KanbanBoard board={board} onBoardChange={setBoard} />;
+      return (
+        <KanbanBoard
+          board={board}
+          onBoardChange={setBoard}
+          sidebar={<textarea aria-label="Draft" />}
+        />
+      );
     };
 
     render(<Wrapper />);
   };
+
+  it("keeps the assistant draft when the panel is hidden and shown", async () => {
+    renderBoard();
+    await userEvent.type(screen.getByLabelText("Draft"), "half typed");
+    await userEvent.click(screen.getByRole("button", { name: "Hide assistant" }));
+    const toggle = screen.getByRole("button", { name: "Show assistant" });
+    expect(toggle).toHaveAttribute("aria-expanded", "false");
+    await userEvent.click(toggle);
+    expect(screen.getByLabelText("Draft")).toHaveValue("half typed");
+  });
 
   it("renders five columns", () => {
     renderBoard();

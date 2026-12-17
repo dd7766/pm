@@ -187,3 +187,11 @@ export const findCardLocation = (columns: Column[], cardId: string) => {
     index: column.cardIds.indexOf(cardId),
   };
 };
+
+// Lanes run purple -> blue -> green -> yellow, so color shows how far along a stage is.
+export const laneColor = (index: number, total: number) => {
+  const progress = total > 1 ? (index / (total - 1)) * 2 : 1;
+  return progress <= 1
+    ? `color-mix(in oklab, var(--primary-blue) ${progress * 100}%, #a564c6)`
+    : `color-mix(in oklch, var(--accent-yellow) ${(progress - 1) * 100}%, var(--primary-blue))`;
+};

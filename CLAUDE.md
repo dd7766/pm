@@ -79,8 +79,9 @@ Use the CSS variables in `frontend/src/app/globals.css` (e.g. `var(--primary-blu
 - Accent Yellow: `#ecad0a`
 - Blue Primary: `#209dd7`
 - Purple Secondary: `#753991` (submit buttons)
-- Dark Navy: `#032147` (headings)
-- Gray Text: `#888888`
+- Dark Navy: `#032147` (base hue for the dark surfaces)
+
+The UI is dark. Use `--surface`/`--panel`/`--panel-raised` for backgrounds, `--ink`/`--muted`/`--link` for text, and the `.btn`, `.btn-primary`, `.field` and `.cut-corner` classes. Column colors come from `laneColor` in `lib/kanban.ts`.
 
 ## Development Guidelines
 

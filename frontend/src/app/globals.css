@@ -1,34 +1,152 @@
 @import "tailwindcss";
 
 :root {
+  color-scheme: dark;
+
+  /* Brand */
   --accent-yellow: #ecad0a;
   --primary-blue: #209dd7;
   --secondary-purple: #753991;
   --navy-dark: #032147;
-  --gray-text: #888888;
-  --surface: #f7f8fb;
-  --surface-strong: #ffffff;
-  --stroke: rgba(3, 33, 71, 0.08);
-  --shadow: 0 18px 40px rgba(3, 33, 71, 0.12);
+
+  /* Dark surfaces, all derived from the brand navy */
+  --surface: #020d1e;
+  --panel: #051a36;
+  --panel-raised: #08244a;
+  --field: #031226;
+  --stroke: rgba(122, 176, 226, 0.16);
+  --stroke-strong: rgba(122, 176, 226, 0.34);
+
+  /* Text */
+  --ink: #eaf2fb;
+  --muted: #93a8c2;
+  --link: #5cbcec;
+  --danger: #ff9d8a;
 }
 
 @theme inline {
   --color-background: var(--surface);
-  --color-foreground: var(--navy-dark);
+  --color-foreground: var(--ink);
   --font-sans: var(--font-body);
-}
-
-* {
-  box-sizing: border-box;
 }
 
 body {
   background: var(--surface);
-  color: var(--navy-dark);
+  color: var(--ink);
   font-family: var(--font-body), "Segoe UI", sans-serif;
   margin: 0;
+  scrollbar-color: var(--stroke-strong) transparent;
+}
+
+::selection {
+  background: var(--primary-blue);
+  color: var(--surface);
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent-yellow);
+  outline-offset: 2px;
 }
 
 .font-display {
   font-family: var(--font-display), "Segoe UI", sans-serif;
+}
+
+@layer components {
+  /* One cut corner. Browsers without corner-shape show it rounded. */
+  .cut-corner {
+    border-radius: 4px 16px 4px 4px;
+    corner-shape: round bevel round round;
+  }
+
+  .field {
+    width: 100%;
+    border: 1px solid var(--stroke-strong);
+    border-radius: 4px;
+    background: var(--field);
+    color: var(--ink);
+    padding: 0.5rem 0.75rem;
+    font-size: 0.875rem;
+    line-height: 1.25rem;
+    transition: border-color 150ms;
+  }
+
+  .field::placeholder {
+    color: var(--muted);
+  }
+
+  .field:focus {
+    border-color: var(--primary-blue);
+    outline: 1px solid var(--primary-blue);
+    outline-offset: 0;
+  }
+
+  .btn {
+    border: 1px solid var(--stroke-strong);
+    border-radius: 4px;
+    padding: 0.5rem 0.875rem;
+    font-size: 0.8125rem;
+    font-weight: 600;
+    line-height: 1.25rem;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: background-color 150ms, border-color 150ms;
+  }
+
+  .btn:hover {
+    border-color: var(--primary-blue);
+    background: var(--panel-raised);
+  }
+
+  .btn-primary {
+    border-color: #9a5bb8;
+    background: var(--secondary-purple);
+    color: #fff;
+  }
+
+  .btn-primary:hover {
+    border-color: #c08bd9;
+    background: #8647a4;
+  }
+
+  .btn:disabled {
+    cursor: not-allowed;
+    opacity: 0.6;
+  }
+}
+
+/* Sign-in backdrop: one light travelling down each board lane */
+.lane-line {
+  position: relative;
+  overflow: hidden;
+  width: 2px;
+  background: color-mix(in srgb, var(--lane) 22%, transparent);
+}
+
+.lane-line::after {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: 30%;
+  background: linear-gradient(transparent, var(--lane));
+  animation: lane-travel 7s linear infinite;
+  animation-delay: var(--delay);
+}
+
+@keyframes lane-travel {
+  from {
+    transform: translateY(-100%);
+  }
+  to {
+    transform: translateY(340%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    animation: none !important;
+    transition-duration: 0s !important;
+  }
 }

@@ -1,8 +1,9 @@
 import type { Metadata } from "next";
-import { Manrope, Space_Grotesk } from "next/font/google";
+import { Chakra_Petch, Manrope } from "next/font/google";
 import "./globals.css";
 
-const displayFont = Space_Grotesk({
+const displayFont = Chakra_Petch({
+  weight: ["500", "600"],
   variable: "--font-display",
   subsets: ["latin"],
 });

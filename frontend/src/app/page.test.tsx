@@ -161,6 +161,35 @@ describe("Home page", () => {
         vi.restoreAllMocks();
     });
 
+    it("keeps the board on screen while it refreshes", async () => {
+        vi.spyOn(globalThis, "fetch").mockImplementation((_input, init) =>
+            init?.method === "DELETE" || !init?.method || init.method === "GET"
+                ? Promise.resolve({
+                    ok: true,
+                    status: 200,
+                    json: async () => mockBoardWithCard,
+                    text: async () => "",
+                } as Response)
+                : Promise.reject(new Error("Unexpected"))
+        );
+
+        render(<Home />);
+        await userEvent.type(screen.getByPlaceholderText("user"), "user");
+        await userEvent.type(screen.getByPlaceholderText("password"), "password");
+        await userEvent.click(screen.getByRole("button", { name: /sign in/i }));
+        await userEvent.type(await screen.findByLabelText("Chat message"), "draft");
+
+        const fetchMock = vi.mocked(globalThis.fetch);
+        const callsBefore = fetchMock.mock.calls.length;
+        await userEvent.click(screen.getByRole("button", { name: "Delete AI created" }));
+
+        await vi.waitFor(() =>
+            expect(fetchMock.mock.calls.length).toBe(callsBefore + 2)
+        );
+        expect(screen.getByLabelText("Chat message")).toHaveValue("draft");
+        vi.restoreAllMocks();
+    });
+
     it.each([
         { name: "saves card edits", ok: true, shown: "Edited title" },
         { name: "restores the card when an edit fails", ok: false, shown: "AI created" },

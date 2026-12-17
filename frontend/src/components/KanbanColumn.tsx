@@ -1,3 +1,4 @@
+import type { CSSProperties } from "react";
 import clsx from "clsx";
 import { useDndContext, useDroppable } from "@dnd-kit/core";
 import { SortableContext, verticalListSortingStrategy } from "@dnd-kit/sortable";
@@ -8,6 +9,7 @@ import { NewCardForm } from "@/components/NewCardForm";
 type KanbanColumnProps = {
   column: Column;
   cards: Card[];
+  color: string;
   onRename: (columnId: string, title: string) => void;
   onAddCard: (columnId: string, title: string, details: string) => void;
   onDeleteCard: (columnId: string, cardId: string) => void;
@@ -17,6 +19,7 @@ type KanbanColumnProps = {
 export const KanbanColumn = ({
   column,
   cards,
+  color,
   onRename,
   onAddCard,
   onDeleteCard,
@@ -33,29 +36,31 @@ export const KanbanColumn = ({
   return (
     <section
       ref={setNodeRef}
+      style={{ "--lane": color } as CSSProperties}
       className={clsx(
-        "flex min-h-[520px] flex-col rounded-3xl border border-[var(--stroke)] bg-[var(--surface-strong)] p-4 shadow-[var(--shadow)] transition",
-        isColumnOver && "ring-2 ring-[var(--accent-yellow)]"
+        "flex min-w-0 snap-start flex-col rounded-sm pb-2 outline-offset-[5px] transition-colors",
+        isColumnOver && "bg-[var(--panel)] outline-2 outline-[var(--accent-yellow)]"
       )}
       data-testid={`column-${column.id}`}
     >
-      <div className="flex items-start justify-between gap-3">
-        <div className="w-full">
-          <div className="flex items-center gap-3">
-            <div className="h-2 w-10 rounded-full bg-[var(--accent-yellow)]" />
-            <span className="text-xs font-semibold uppercase tracking-[0.2em] text-[var(--gray-text)]">
-              {cards.length} cards
-            </span>
-          </div>
+      <div className="sticky top-0 z-10 bg-[var(--surface)] pb-3">
+        <div className="h-[3px] bg-[var(--lane)]" />
+        <div className="mt-3 flex items-center gap-2">
           <input
             value={column.title}
             onChange={(event) => onRename(column.id, event.target.value)}
-            className="mt-3 w-full bg-transparent font-display text-lg font-semibold text-[var(--navy-dark)] outline-none"
+            className="min-w-0 flex-1 text-ellipsis rounded-sm bg-transparent py-1 font-display text-lg font-semibold text-[var(--ink)] transition-colors hover:bg-[var(--panel)] focus:bg-[var(--panel)]"
             aria-label="Column title"
           />
+          <span
+            className="font-display text-lg font-medium tabular-nums text-[var(--muted)]"
+            aria-label={`${cards.length} ${cards.length === 1 ? "card" : "cards"}`}
+          >
+            {cards.length}
+          </span>
         </div>
       </div>
-      <div className="mt-4 flex flex-1 flex-col gap-3">
+      <div className="flex flex-col gap-3">
         <SortableContext
           id={column.id}
           items={column.cardIds.map((cardId) => `card-${cardId}`)}
@@ -72,7 +77,7 @@ export const KanbanColumn = ({
           ))}
         </SortableContext>
         {cards.length === 0 && (
-          <div className="flex flex-1 items-center justify-center rounded-2xl border border-dashed border-[var(--stroke)] px-3 py-6 text-center text-xs font-semibold uppercase tracking-[0.2em] text-[var(--gray-text)]">
+          <div className="cut-corner border border-dashed border-[var(--stroke-strong)] px-3 py-8 text-center text-sm text-[var(--muted)]">
             Drop a card here
           </div>
         )}

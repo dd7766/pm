@@ -9,7 +9,7 @@ export const NewCardForm = ({ onAdd }: NewCardFormProps) => {
   const [isOpen, setIsOpen] = useState(false);
 
   return (
-    <div className="mt-4">
+    <div className="mt-3">
       {isOpen ? (
         <CardForm
           submitLabel="Add card"
@@ -23,7 +23,7 @@ export const NewCardForm = ({ onAdd }: NewCardFormProps) => {
         <button
           type="button"
           onClick={() => setIsOpen(true)}
-          className="w-full rounded-full border border-dashed border-[var(--stroke)] px-3 py-2 text-xs font-semibold uppercase tracking-wide text-[var(--primary-blue)] transition hover:border-[var(--primary-blue)]"
+          className="w-full cursor-pointer rounded-sm border border-dashed border-[var(--stroke-strong)] px-3 py-2 text-[13px] font-semibold text-[var(--link)] transition-colors hover:border-[var(--primary-blue)] hover:bg-[var(--panel)]"
         >
           Add a card
         </button>
