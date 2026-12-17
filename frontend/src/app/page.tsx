@@ -144,6 +144,17 @@ export default function Home() {
     }
   };
 
+  const handleEditCard = async (cardId: string, title: string, details: string) => {
+    try {
+      await updateCard(Number(fromCardId(cardId)), { title, details }, username);
+    } catch (err) {
+      if (process.env.NODE_ENV === "development") console.error(err);
+      // refreshBoard clears the error, so set it once the saved card is restored.
+      await refreshBoard();
+      setBoardError("Unable to save card changes.");
+    }
+  };
+
   const handleMoveCard = async (
     activeId: string,
     _overId: string,
@@ -330,6 +341,7 @@ export default function Home() {
         onRenameColumn={handleRenameColumn}
         onAddCard={handleAddCard}
         onDeleteCard={handleDeleteCard}
+        onEditCard={handleEditCard}
         onMoveCard={handleMoveCard}
         sidebar={(
           <ChatSidebar

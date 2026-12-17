@@ -52,3 +52,21 @@ test("moves a card between columns", async ({ page }) => {
   await page.mouse.up();
   await expect(targetColumn.getByText("Align roadmap themes")).toBeVisible();
 });
+
+test("edits a card and keeps the change after reload", async ({ page }) => {
+  await login(page);
+  const title = `Edited ${Date.now()}`;
+  const column = getColumnByTitle(page, "Discovery");
+  await column.getByRole("button", { name: /^edit /i }).first().click();
+  await column.getByLabel("Card title").fill(title);
+  await column.getByLabel("Card details").fill("Edited via e2e.");
+  const saved = page.waitForResponse(
+    (response) => response.request().method() === "PATCH" && response.ok()
+  );
+  await column.getByRole("button", { name: "Save" }).click();
+  await expect(column.getByText(title)).toBeVisible();
+  await saved;
+
+  await login(page);
+  await expect(getColumnByTitle(page, "Discovery").getByText(title)).toBeVisible();
+});

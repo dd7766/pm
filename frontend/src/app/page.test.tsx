@@ -160,4 +160,41 @@ describe("Home page", () => {
         expect(await screen.findByText("AI created")).toBeInTheDocument();
         vi.restoreAllMocks();
     });
+
+    it.each([
+        { name: "saves card edits", ok: true, shown: "Edited title" },
+        { name: "restores the card when an edit fails", ok: false, shown: "AI created" },
+    ])("$name", async ({ ok, shown }) => {
+        const fetchMock = vi.spyOn(globalThis, "fetch").mockImplementation(
+            async (_input, init) =>
+                ({
+                    ok: init?.method === "PATCH" ? ok : true,
+                    status: 200,
+                    json: async () => mockBoardWithCard,
+                    text: async () => "",
+                }) as Response
+        );
+
+        render(<Home />);
+        await userEvent.type(screen.getByPlaceholderText("user"), "user");
+        await userEvent.type(screen.getByPlaceholderText("password"), "password");
+        await userEvent.click(screen.getByRole("button", { name: /sign in/i }));
+
+        await userEvent.click(await screen.findByRole("button", { name: "Edit AI created" }));
+        await userEvent.clear(screen.getByLabelText("Card title"));
+        await userEvent.type(screen.getByLabelText("Card title"), "Edited title");
+        await userEvent.click(screen.getByRole("button", { name: "Save" }));
+
+        if (!ok) {
+            expect(await screen.findByText("Unable to save card changes.")).toBeInTheDocument();
+        }
+        expect(await screen.findByText(shown)).toBeInTheDocument();
+        const patch = fetchMock.mock.calls.find(([, init]) => init?.method === "PATCH");
+        expect(patch?.[0]).toBe("/api/cards/9");
+        expect(JSON.parse(String(patch?.[1]?.body))).toEqual({
+            title: "Edited title",
+            details: "From chat",
+        });
+        vi.restoreAllMocks();
+    });
 });

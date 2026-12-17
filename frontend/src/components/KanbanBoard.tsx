@@ -26,6 +26,7 @@ type KanbanBoardProps = {
   onRenameColumn?: (columnId: string, title: string) => void;
   onAddCard?: (columnId: string, title: string, details: string) => void;
   onDeleteCard?: (columnId: string, cardId: string) => void;
+  onEditCard?: (cardId: string, title: string, details: string) => void;
   onMoveCard?: (activeId: string, overId: string, nextColumns: Column[]) => void;
   sidebar?: ReactNode;
 };
@@ -37,6 +38,7 @@ export const KanbanBoard = ({
   onRenameColumn,
   onAddCard,
   onDeleteCard,
+  onEditCard,
   onMoveCard,
   sidebar,
 }: KanbanBoardProps) => {
@@ -179,6 +181,17 @@ export const KanbanBoard = ({
     onDeleteCard?.(columnId, cardId);
   };
 
+  const handleEditCard = (cardId: string, title: string, details: string) => {
+    setBoard((prev) => ({
+      ...prev,
+      cards: {
+        ...prev.cards,
+        [cardId]: { ...prev.cards[cardId], title, details },
+      },
+    }));
+    onEditCard?.(cardId, title, details);
+  };
+
   const activeCard = activeCardId ? cardsById[activeCardId] : null;
 
   return (
@@ -252,6 +265,7 @@ export const KanbanBoard = ({
                   onRename={handleRenameColumn}
                   onAddCard={handleAddCard}
                   onDeleteCard={handleDeleteCard}
+                  onEditCard={handleEditCard}
                 />
               ))}
             </section>

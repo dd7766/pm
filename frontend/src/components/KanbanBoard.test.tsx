@@ -54,4 +54,37 @@ describe("KanbanBoard", () => {
 
     expect(within(column).queryByText("New card")).not.toBeInTheDocument();
   });
+
+  it("edits a card", async () => {
+    renderBoard();
+    const column = getFirstColumn();
+    await userEvent.click(
+      within(column).getByRole("button", { name: /edit align roadmap themes/i })
+    );
+
+    const titleInput = within(column).getByLabelText("Card title");
+    const detailsInput = within(column).getByLabelText("Card details");
+    expect(titleInput).toHaveValue("Align roadmap themes");
+    await userEvent.clear(titleInput);
+    await userEvent.type(titleInput, "Edited title");
+    await userEvent.clear(detailsInput);
+    await userEvent.type(detailsInput, "Edited details");
+    await userEvent.click(within(column).getByRole("button", { name: "Save" }));
+
+    expect(within(column).getByText("Edited title")).toBeInTheDocument();
+    expect(within(column).getByText("Edited details")).toBeInTheDocument();
+    expect(within(column).queryByText("Align roadmap themes")).not.toBeInTheDocument();
+  });
+
+  it("discards card edits on cancel", async () => {
+    renderBoard();
+    const column = getFirstColumn();
+    await userEvent.click(
+      within(column).getByRole("button", { name: /edit align roadmap themes/i })
+    );
+    await userEvent.type(within(column).getByLabelText("Card title"), " changed");
+    await userEvent.click(within(column).getByRole("button", { name: "Cancel" }));
+
+    expect(within(column).getByText("Align roadmap themes")).toBeInTheDocument();
+  });
 });

@@ -24,7 +24,9 @@
   - Renders column header, cards list, and NewCardForm
 - KanbanCard: src/components/KanbanCard.tsx
   - Sortable card
-  - Displays title/details and a remove button
+  - Displays title/details with edit and remove buttons
+- CardForm: src/components/CardForm.tsx
+  - Title/details form shared by NewCardForm and KanbanCard's inline editor
 - KanbanCardPreview: src/components/KanbanCardPreview.tsx
   - Visual preview used in drag overlay
 - NewCardForm: src/components/NewCardForm.tsx
