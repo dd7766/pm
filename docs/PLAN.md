@@ -223,3 +223,6 @@ Tests
 Success criteria
 - Sidebar chat is responsive, clear, and stable.
 - AI-driven Kanban updates reflect immediately in the UI.
+
+Verification note
+- Chat sidebar and page-level chat update tests passed (8 tests total), as did the frontend production build and lint. The build reported a workspace-root warning because multiple lockfiles were detected.
